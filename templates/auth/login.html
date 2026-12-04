@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block titulo %}Login - Gestão Comercial{% endblock %}
+
+{% block conteudo_anonimo %}
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="w-full max-w-md">
+            <!-- Logo e Título -->
+            <div class="text-center mb-8">
+                <h1 class="text-5xl font-bold text-white mb-2">
+                    <span class="bg-gradient-to-r from-blue-300 to-cyan-300 bg-clip-text text-transparent">GC</span>
+                </h1>
+                <p class="text-white/80">Gestão Comercial</p>
+            </div>
+            
+            <!-- Form Card -->
+            <div class="liquid-glass p-8 backdrop-blur-xl">
+                <h2 class="text-2xl font-bold text-white mb-6 text-center">Acesso à Plataforma</h2>
+                
+                {% if form.non_field_errors %}
+                    <div class="error-message mb-6">
+                        <strong>Erro de autenticação:</strong>
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- Username Field -->
+                    <div>
+                        <label for="{{ form.username.id_for_label }}" class="block text-white/80 text-sm font-medium mb-2">
+                            Nome de Usuário
+                        </label>
+                        <input 
+                            type="text" 
+                            id="{{ form.username.id_for_label }}"
+                            name="{{ form.username.html_name }}"
+                            class="input-glass w-full"
+                            placeholder="seu_usuario"
+                            autocomplete="username"
+                            required
+                        >
+                        {% if form.username.errors %}
+                            <p class="text-red-300 text-sm mt-1">{{ form.username.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Password Field -->
+                    <div>
+                        <label for="{{ form.password.id_for_label }}" class="block text-white/80 text-sm font-medium mb-2">
+                            Senha
+                        </label>
+                        <input 
+                            type="password" 
+                            id="{{ form.password.id_for_label }}"
+                            name="{{ form.password.html_name }}"
+                            class="input-glass w-full"
+                            placeholder="••••••••"
+                            autocomplete="current-password"
+                            required
+                        >
+                        {% if form.password.errors %}
+                            <p class="text-red-300 text-sm mt-1">{{ form.password.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <button 
+                        type="submit" 
+                        class="btn-glass-primary w-full py-3 font-semibold rounded-lg transition-all hover:scale-105"
+                    >
+                        🔐 Entrar
+                    </button>
+                </form>
+                
+                <!-- Links adicionais -->
+                <div class="mt-6 pt-6 border-t border-white/10 text-center">
+                    <p class="text-white/70 text-sm mb-3">Esqueceu sua senha?</p>
+                    <a 
+                        href="{% url 'contas:password_reset' %}"
+                        class="text-blue-300 hover:text-blue-200 text-sm font-medium transition-colors"
+                    >
+                        Clique aqui para recuperar
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Footer Info -->
+            <div class="mt-8 text-center text-white/60 text-xs">
+                <p>🔒 Sua conexão está protegida com criptografia SSL</p>
+                <p class="mt-2">Gestão Comercial © 2024 - Todos os direitos reservados</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

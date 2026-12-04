@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Gestão Comercial{% endblock %}</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.11"></script>
+    
+    <!-- Custom Liquid Glass Styles -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        .liquid-glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 0.75rem;
+            color: white;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-glass-primary {
+            background: rgba(100, 200, 255, 0.3);
+            border: 1px solid rgba(100, 200, 255, 0.5);
+            color: white;
+            font-weight: 600;
+        }
+
+        .btn-glass-primary:hover {
+            background: rgba(100, 200, 255, 0.4);
+            border-color: rgba(100, 200, 255, 0.6);
+        }
+
+        .input-glass {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0.75rem;
+            color: white;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-glass::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-glass:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 0 0 3px rgba(100, 200, 255, 0.2);
+        }
+
+        .sidebar {
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .topbar {
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-item {
+            color: rgba(255, 255, 255, 0.8);
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            padding-left: 1rem;
+        }
+
+        .nav-item:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: rgba(100, 200, 255, 0.8);
+        }
+
+        .nav-item.active {
+            color: white;
+            background: rgba(100, 200, 255, 0.2);
+            border-left-color: rgba(100, 200, 255, 1);
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #fecaca;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+        }
+
+        .success-message {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+            color: #86efac;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+        }
+
+        .info-message {
+            background: rgba(59, 130, 246, 0.2);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+            color: #93c5fd;
+            border-radius: 0.75rem;
+            padding: 0.75rem 1rem;
+        }
+    </style>
+    
+    {% block estilos_adicionais %}{% endblock %}
+</head>
+<body>
+    {% if user.is_authenticated %}
+        <div class="flex h-screen bg-gradient-to-br from-purple-900 via-purple-700 to-pink-600">
+            <!-- Sidebar -->
+            <aside class="sidebar w-64 h-screen overflow-y-auto fixed left-0 top-0">
+                <div class="p-6">
+                    <h1 class="text-2xl font-bold text-white mb-8">
+                        <span class="bg-gradient-to-r from-blue-300 to-cyan-300 bg-clip-text text-transparent">
+                            GC
+                        </span>
+                    </h1>
+                    
+                    <nav class="space-y-3">
+                        <a href="{% url 'contas:dashboard' %}" 
+                           class="nav-item block py-3 rounded-lg {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                            📊 Dashboard
+                        </a>
+                        
+                        {% if user.eh_gerente or user.eh_estoquista %}
+                            <a href="#" class="nav-item block py-3 rounded-lg">
+                                📦 Catálogo
+                            </a>
+                        {% endif %}
+                        
+                        {% if user.eh_gerente or user.eh_vendedor %}
+                            <a href="#" class="nav-item block py-3 rounded-lg">
+                                💰 Vendas / PDV
+                            </a>
+                        {% endif %}
+                        
+                        {% if user.eh_gerente %}
+                            <a href="#" class="nav-item block py-3 rounded-lg">
+                                💳 Financeiro
+                            </a>
+                        {% endif %}
+                        
+                        {% if user.eh_gerente or user.eh_estoquista %}
+                            <a href="#" class="nav-item block py-3 rounded-lg">
+                                📋 Estoque
+                            </a>
+                        {% endif %}
+                    </nav>
+                </div>
+                
+                <div class="absolute bottom-0 left-0 right-0 p-6 border-t border-white/10">
+                    <div class="mb-4 text-white/80 text-sm">
+                        <p class="font-semibold">{{ user.get_full_name|default:user.username }}</p>
+                        <p class="text-xs text-white/60">{{ user.get_perfil_display }}</p>
+                    </div>
+                    <a href="{% url 'contas:logout' %}" class="btn-glass w-full text-center py-2 text-sm">
+                        🚪 Sair
+                    </a>
+                </div>
+            </aside>
+            
+            <!-- Main Content -->
+            <div class="ml-64 flex-1 flex flex-col">
+                <!-- Topbar -->
+                <header class="topbar sticky top-0 z-40 py-4 px-8">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-xl font-semibold text-white">
+                            {% block titulo_pagina %}Dashboard{% endblock %}
+                        </h2>
+                        <div class="text-white/80 text-sm">
+                            {% now "d \d\e F \d\e Y" %}
+                        </div>
+                    </div>
+                </header>
+                
+                <!-- Page Content -->
+                <main class="flex-1 overflow-y-auto">
+                    <div class="p-8">
+                        {% if messages %}
+                            <div class="mb-6 space-y-2">
+                                {% for message in messages %}
+                                    <div class="{% if message.tags %}{{ message.tags }}-message{% else %}info-message{% endif %}">
+                                        {{ message }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        {% block conteudo %}{% endblock %}
+                    </div>
+                </main>
+            </div>
+        </div>
+    {% else %}
+        {% block conteudo_anonimo %}{% endblock %}
+    {% endif %}
+    
+    {% block scripts %}{% endblock %}
+</body>
+</html>
